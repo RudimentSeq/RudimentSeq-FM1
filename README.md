@@ -28,7 +28,7 @@ another, with the accents, ghosts and grace notes of the real sticking.
   the bank's names, the LEDs the current rudiment and bank.
 - **PACK** (SEQ's page after RUDI 3): a pack of up to 16 rudiments per track, in the order you tapped them in
   (REC on the page, then the keys as in RUDI KEYS). CHAIN ON walks it, each rudiment for REPS passes, round and
-  round; RESHUF shuffles the pack again at every lap. Black key 1 shuffles it, black key 2 deals 16 new ones from
+  round; RESHUF shuffles the pack when picked (and at every further click of the knob), at PLAY and at every lap. Black key 1 shuffles it, black key 2 deals 16 new ones from
   all 174, a white key jumps to a slot; SAVE held undoes a shuffle, a deal or a fill. Saved with the project.
 - **STYLE FLAT MAX / LINE MAX** (MENU > DISPLAY > STYLE): every label, unit and note letter in the full text
   colour instead of a 70 % blend, and the quick layers' cell names (SEQ TOOLS, GLO, FX) in it too, for the LCD in

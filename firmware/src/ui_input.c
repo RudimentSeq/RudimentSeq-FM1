@@ -1317,6 +1317,13 @@ static void edit_param(uint32_t slot, int32_t steps)
     v = param_turn(d, *vp, accel(EN_K1 + slot, steps, d->fmt == F_ENUM ? 0 : d->max - d->min));
     if (vp == &TSEL->p[P_ATSNS] && !*vp && v)             /* AFTERTOUCH on (1.8): the engine's routing, if none */
         at_turn_on(TSEL);
+    if (vp == &TSEL->p[P_RUDCH] && v == 2 && (*vp != 2 || steps > 0) && TSEL->npack > 1u) {   /* RudiSeq PACK (2026-12-02):
+                                     * CHAIN RESHUF picked: the pack in a new order at once; at RESHUF already, every click
+                                     * further clockwise shuffles again (the knob's end is a reshuffle button) */
+        rudi_pack_reshuf(TSEL);
+        ui_message("PACK RESHUFFLED");
+        ui.force = 1;
+    }
     *vp = (int16_t)v;
     if (pg->scope != SC_GLOBAL) {
         motion_capture(TSEL, (uint32_t)(vp - TSEL->p), *vp);

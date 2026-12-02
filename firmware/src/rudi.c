@@ -124,7 +124,8 @@ static void rudi_hush(track_t *t)                  /* the held note off (stop, m
 
 /* PACK (2026-11-25): the track's pack of rudiments (track_t pack[npack]), walked when CHAIN (P_RUDCH) is on: after REPS
  * passes of the slot playing the next slot's rudiment becomes RUDMT (the sticking starts from its top, as a knob turn);
- * past the last slot the first again, and with RESHUF the pack is shuffled first, so no lap repeats the order. The
+ * past the last slot the first again, and with RESHUF the pack is shuffled first, so no lap repeats the order (and
+ * at PLAY, and when the knob picks RESHUF: rudi_pack_reshuf). The
  * UI's own writes (the PACK page: fill, jump, shuffle, deal; ui_input.c pack_keys) are bytes, and the lane reads
  * pack[pos % npack] once a pass: nothing is half seen */
 static void rudi_pack_shuffle(track_t *t, rudi_lane_t *r)   /* Fisher-Yates with the lane's dice */
@@ -167,6 +168,14 @@ static uint32_t rudi_pack_pos(const track_t *t)
     return t->p[P_RUDCH] && t->npack ? r->pos % t->npack : 0xFFu;
 }
 static void rudi_pack_jump(track_t *t, uint32_t slot) { rudi_pack_take(t, &rudi[trk_index(t)], slot); }
+/* RESHUF picked on the knob (ui_input.c edit_param): a new order at once, the lap goes on from its slot; the walk
+ * reads pack[pos] a pass at a time, so nothing is half seen (2026-12-02: before, the first shuffle came only after a
+ * whole lap, 16 slots x REPS passes, which looked like no shuffle at all) */
+static void rudi_pack_reshuf(track_t *t)
+{
+    if (t->npack > 1u)
+        rudi_pack_shuffle(t, &rudi[trk_index(t)]);
+}
 
 static void rudi_restart(void)                     /* PLAY: every rudiment from its hit 0, scene 1 */
 {
@@ -179,8 +188,11 @@ static void rudi_restart(void)                     /* PLAY: every rudiment from 
         rudi[i].skip = 0;
         rudi[i].cur[0] = rudi[i].cur[1] = 0;
         rudi[i].pass = 0;
-        if (trk[i].p[P_RUDCH] && trk[i].npack)     /* PACK: a lap from its first slot */
+        if (trk[i].p[P_RUDCH] && trk[i].npack) {   /* PACK: a lap from its first slot; RESHUF: of a fresh order (2026-12-02) */
+            if (trk[i].p[P_RUDCH] == 2)
+                rudi_pack_reshuf(&trk[i]);
             rudi_pack_take(&trk[i], &rudi[i], 0);
+        }
         rudi[i].lastrud = (uint8_t)((uint32_t)trk[i].p[P_RUDI] % NUM_RUDIMENTS);
     }
 }

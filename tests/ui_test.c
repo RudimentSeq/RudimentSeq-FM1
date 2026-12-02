@@ -10305,17 +10305,33 @@ static int test_pack(void)                        /* RudiSeq PACK: the pack of r
     hold(B_SAVE); frame();
     ok &= TSEL->npack == 16;                          /* (again: the deal back) */
     bad += check("PACK: black key 1 shuffles it, black key 2 deals 16 different rudiments; SAVE held puts the pack back, again redoes", ok);
-    TSEL->p[P_RUDCH] = 2;                             /* RESHUF: a new order every lap */
+    memcpy(keep, TSEL->pack, RUDI_PACK);              /* RESHUF picked on the knob (CHAIN is KNOB 1): a new order at once (2026-12-02) */
+    turn(EN_K1, 1);
+    ok = TSEL->p[P_RUDCH] == 2 && msg_is("PACK RESHUFFLED") && TSEL->npack == 16 && pack_same_set(keep, TSEL->pack, 16);
+    ui.msg[0] = 0; frame();
+    turn(EN_K1, 1);                                   /* at RESHUF already: a click further shuffles again */
+    ok &= TSEL->p[P_RUDCH] == 2 && msg_is("PACK RESHUFFLED") && pack_same_set(keep, TSEL->pack, 16);
+    ui.msg[0] = 0; frame();
+    turn(EN_K1, -1);                                  /* back to ON: no shuffle */
+    ok &= TSEL->p[P_RUDCH] == 1 && !msg_is("PACK RESHUFFLED");
+    TSEL->npack = 1; ui.msg[0] = 0; frame();          /* (a pack of one: nothing to shuffle, no message) */
+    turn(EN_K1, 1);
+    ok &= TSEL->p[P_RUDCH] == 2 && !msg_is("PACK RESHUFFLED");
+    TSEL->npack = 16;
+    bad += check("PACK: the knob picking RESHUF shuffles the pack there and then, a click further at RESHUF again (not a pack of one)", ok);
+    TSEL->p[P_RUDCH] = 2;                             /* RESHUF: PLAY starts a lap of a fresh order, then a new one every lap */
     memcpy(keep, TSEL->pack, RUDI_PACK);
     rudi_restart();
-    ok = TSEL->p[P_RUDI] == keep[0];
+    ok = pack_same_set(keep, TSEL->pack, 16) && TSEL->p[P_RUDI] == TSEL->pack[0] && rudi_pack_pos(TSEL) == 0;
+    memcpy(keep, TSEL->pack, RUDI_PACK);
+    ok &= TSEL->p[P_RUDI] == keep[0];
     for (i = 0; i < 15u; i++) {
         pack_steps(1);
         ok &= TSEL->p[P_RUDI] == keep[i + 1u] && TSEL->pack[i + 1u] == keep[i + 1u];   /* (shuffled only at the lap's end) */
     }
     pack_steps(1);
     ok &= pack_same_set(keep, TSEL->pack, 16) && TSEL->p[P_RUDI] == TSEL->pack[0] && rudi_pack_pos(TSEL) == 0;
-    bad += check("PACK: RESHUF plays the lap in order, then shuffles the pack for the next", ok);
+    bad += check("PACK: RESHUF shuffles at PLAY, plays the lap in order, then shuffles the pack for the next", ok);
     TSEL->p[P_RUDCH] = 1;
     song.playing = 0;
     n = project_save(1);

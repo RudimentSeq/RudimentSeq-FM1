@@ -48,6 +48,14 @@ Unchanged: the update loader, the hardware layer (`firmware/bsp/`, MPL-2.0), the
 (`firmware/engines/`, MIT), the package identity FM-1_900 and the USB ids, so Felucca's installer,
 M-VAVE's updater and the recovery paths all still apply.
 
+## 2026-12-02: RESHUF shuffles at once (r0.1.8)
+
+- `rudi.c` rudi_pack_reshuf: CHAIN RESHUF shuffles the pack the moment the knob picks it (`ui_input.c` edit_param, "PACK
+  RESHUFFLED"), at every click further clockwise once at RESHUF (the knob's end is a reshuffle button) and at every PLAY
+  (rudi_restart), as well as at the end of every lap as before. A lap of 16 slots x REPS
+  passes is many bars, so the first shuffle used to come long after the knob turn and looked like none. A pack of one
+  is left alone. `core.h` RUDISEQ_VERSION r0.1.8; the guide and README say so.
+
 ## 2026-11-25: PACK, a pack of rudiments the lane walks (r0.1.7)
 
 - `core.h` track_t pack[16] / npack: each track's pack of rudiments; P_RUDCH CHAIN (OFF / ON / RESHUF) and P_RUDREP REPS

@@ -20,7 +20,7 @@ static const char *const N_DTIME[] = {"1/4", "1/8", "1/16", "1/32", "8T", "16T",
 static const char *const N_SCALE[] = {"CHR", "MAJ", "MIN", "DOR", "MIX", "PEN", "MPEN", "HARM",
                                     "PHRY", "LYD", "LOC", "MEL", "BLUES", "WHOLE", "DIMHW", "DIMWH"};
 static const char *const N_ONOFF[] = {"OFF", "ON"};
-static const char *const N_CHAIN[] = {"OFF", "ON", "RESHUF"};   /* RudiSeq PACK: CHAIN walks the pack; RESHUF shuffles it again at every lap */
+static const char *const N_CHAIN[] = {"OFF", "ON", "RESHUF"};   /* RudiSeq PACK: CHAIN walks the pack; RESHUF shuffles it when picked, at PLAY and at every lap */
 /* ANALOG's filter TYPE (1.5, #104; eng_analog.c): the SVF's low-pass (as always), band-pass, high-pass output */
 static const char *const N_FTYPE[] = {"LP", "BP", "HP"};
 /* ENV SYNC (1.5, #175; voice.c esync_coef): ATK DEC REL as note values of the tempo, shortest first. 0..127 split
