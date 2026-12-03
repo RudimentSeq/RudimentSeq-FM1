@@ -437,16 +437,16 @@ static void graph_pack(const track_t *t, uint16_t c)
                 pos = j;
                 break;
             }
-    for (j = 0; j < RUDI_PACK; j++) {
+    for (j = 0; j < t->npack; j++) {                /* (r0.1.9 LOOP: the rows past the count are not drawn) */
         int32_t cx = 10 + 112 * (int32_t)(j / 8u), cy = 2 + 13 * (int32_t)(j % 8u);
-        int used = j < t->npack, here = j == pos;
-        uint16_t fill = here ? T_THEME : T_RAISE, ink = here ? T_INK : used ? T_TEXT : T_DIM;
+        int here = j == pos;
+        uint16_t fill = here ? T_THEME : T_RAISE, ink = here ? T_INK : T_TEXT;
         char nb[4];
         fmt_int(nb, (int32_t)j + 1);
         cv_rrect(cx, cy, 106, 12, 3, fill, T_SURF);
         GFX_HOOK_ALIGN(0, cy, 0, cy + 12, AL_V, "pack row on its middle");
         cv_text_on(cx + 4, cy + CAP_IN(S, 12), &AF_S, nb, here ? T_INK : T_MID, fill);
-        if (used) {
+        {
             GFX_HOOK_ALIGN(0, cy, 0, cy + 12, AL_V, "pack row on its middle");
             cv_text_r(cx + 102, cy + CAP_IN(S, 12), &AF_S, RUDIMENTS[t->pack[j] % NUM_RUDIMENTS].sname, ink, fill);
         }

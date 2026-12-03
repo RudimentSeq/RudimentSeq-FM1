@@ -13,7 +13,9 @@
  * steps' automation and locks with them. RANDOM and COOK draw from libc.c rng(): no seed is kept, each press
  * differs. A sequence of ties reversed keeps its note first: N T T -> N T T at the mirrored place */
 enum { TL_CLEAR, TL_REV, TL_LEFT, TL_RIGHT, TL_RANDOM, TL_COOK, TL_BEAT, TL_EUCLID, TL_LCLR, TL_LREV, TL_LFILL, TL_LRND,
-       TL_DOUBLE, TL_HALF, TL_N };
+       TL_DOUBLE, TL_HALF,
+       TL_RESET,                                        /* RudiSeq (r0.1.9): F5, the clock back (tl_do) */
+       TL_N };
 
 /* the track as the layer opened (OCT-): in the pool (RAM's .bss is tight), taken by layer_opened */
 static struct { step_t step[NSTEP]; motion_store_t mo; } tl_open __attribute__((section(".pool")));
@@ -672,6 +674,19 @@ static const char *tl_do(track_t *t, uint32_t p, uint32_t l)
             tl_cook_notes(t, len, n);
         msg = "COOKED";
         break;
+    case TL_RESET:                                      /* RudiSeq RESET (r0.1.9, 2026-12-03): the way back for someone lost in
+                                                         * LOOP, DIV and the clock: the selected track's LEN, DIV, SWING and GATE
+                                                         * at their defaults (16, 1/16, 0, 64) and the song's BPM and swing at
+                                                         * theirs (120, 0); steps, sound, lane and pack untouched; one undo of the
+                                                         * track's part (the BPM is not in the undo copy) */
+        t->p[P_SLEN] = TP[P_SLEN].def;
+        t->p[P_SDIV] = TP[P_SDIV].def;
+        t->p[P_SSWING] = TP[P_SSWING].def;
+        t->p[P_SGATE] = TP[P_SGATE].def;
+        song.g[G_BPM] = GP[G_BPM].def;
+        song.g[G_SWING] = GP[G_SWING].def;
+        ui.bpm_t = 40;
+        return "120 BPM  1/16  16 STEPS";
     case TL_DOUBLE:
     case TL_HALF:
         str_cpy(b, p == TL_DOUBLE ? "DOUBLED: " : "HALVED: ", sizeof b);

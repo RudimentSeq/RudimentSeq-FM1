@@ -1331,6 +1331,12 @@ static void draw_columns(void)
             draw_act_column(1, "ERASE", graph_project_used((uint32_t)song.g[G_SLOT] - 1u) ? T_THEME : T_DIM, ICON_AUTO);
             continue;
         }
+        if (cur_page()->graph == GR_PACK && c == 2u) {   /* RudiSeq PACK LOOP (r0.1.9): the pack's count, KNOB 3 */
+            fmt_int(val, (int32_t)TSEL->npack);
+            draw_column(2, "LOOP", val, "", TSEL->npack ? VAL(2u) : T_DIM,
+                        TSEL->npack ? ((int32_t)TSEL->npack - 1) * 1000 / ((int32_t)RUDI_PACK - 1) : -1, ICON_AUTO);
+            continue;
+        }
         if (!d || !d->label || d->label[0] == '-') {
             draw_column(c, "", "", "", T_THEME, -1, ICON_AUTO);
             continue;

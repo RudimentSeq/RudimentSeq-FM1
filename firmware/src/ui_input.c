@@ -1208,6 +1208,20 @@ static void step_edit(uint32_t slot, int32_t steps)
         motion_undo_done(TSEL);
 }
 
+/* RudiSeq PACK LOOP (r0.1.9, 2026-12-03): KNOB 3 on PACK is the pack's count, 1..16, turned: a pack of 16 turned down
+ * to 3 is a pack of 3, its first three round and round (practice: three rudiments, DIV slow), 6 or 9 widens it again.
+ * The slots past the count keep their rudiments (pack[] is 16 bytes, saved whole with the project), so turning up
+ * brings them back; a slot never filled holds rudiment 0. Shrinking under the slot playing starts slot 1 next. Not a
+ * parameter: P_COUNT is full (core.h), so the column is drawn by hand (ui_draw.c) and not recorded or locked. */
+static void pack_loop_turn(track_t *t, int32_t steps)
+{
+    int32_t n = clamp((int32_t)t->npack + steps, t->npack ? 1 : 0, (int32_t)RUDI_PACK);   /* 1..16: the knob never empties a pack */
+    if (pk.fill || n == (int32_t)t->npack)
+        return;
+    t->npack = (uint8_t)n;
+    rudi_pack_trim(t);
+    ui.force = 1;
+}
 static void edit_param(uint32_t slot, int32_t steps)
 {
     int16_t *vp;
@@ -1251,6 +1265,10 @@ static void edit_param(uint32_t slot, int32_t steps)
     }
     if (pg->scope == SC_TRK) {
         tracks_edit(slot, steps);
+        return;
+    }
+    if (pg->graph == GR_PACK && slot == 2u) {             /* PACK LOOP (r0.1.9): the pack's count */
+        pack_loop_turn(TSEL, steps);
         return;
     }
     if (pg->graph == GR_BROWSE) {                         /* KNOB 1: one preset, KNOB 2: the next / previous engine */
@@ -2102,7 +2120,8 @@ static void ui_input(void)
         }
         if (ui.home || pg->scope == SC_STEP || pg->scope == SC_TRK || page_desc(pg, k, &hv) ||
             ((pg->graph == GR_USER || pg->graph == GR_MOD || pg->graph == GR_PATS) && k == 0u)
-            || pg->graph == GR_SONG || (pg->graph == GR_SLICES && k < 2u) || fop_page(pg->graph)) {   /* (not an empty
+            || pg->graph == GR_SONG || (pg->graph == GR_SLICES && k < 2u) || fop_page(pg->graph) ||
+            (pg->graph == GR_PACK && k == 2u)) {                                                      /* (not an empty
                                                                                                           * column) */
             ui.hot_col = (uint8_t)k;
             ui.hot_t = 40;

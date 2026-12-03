@@ -573,6 +573,21 @@ static int test_double_half(void)
     btn_up(B_SEQ); frame();
     hold(B_SAVE);
     bad += check("  SAVE held: the last HALF undone (LEN 2)", t->p[P_SLEN] == 2);
+    t = melody(1u << 2 | 1u << 7);                     /* RudiSeq RESET (r0.1.9): F5 brings the clock back */
+    t->p[P_SLEN] = 12; t->p[P_SDIV] = 1; t->p[P_SSWING] = 20; t->p[P_SGATE] = 90;
+    song.g[G_BPM] = 92; song.g[G_SWING] = 15;
+    memcpy(ref, t->step, sizeof ref);
+    btn_down(B_SEQ); frame();
+    tkey(14);                                          /* F5: RESET */
+    ok = t->p[P_SLEN] == 16 && t->p[P_SDIV] == 2 && t->p[P_SSWING] == 0 && t->p[P_SGATE] == 64 &&
+         song.g[G_BPM] == 120 && song.g[G_SWING] == 0 && msg_is("120 BPM  1/16  16 STEPS") &&
+         !memcmp(t->step, ref, sizeof ref) && trk[0].p[P_SDIV] == 2;
+    bad += check("RESET (F5): the track's LEN DIV SWING GATE and the song's BPM and swing at their defaults, the steps untouched", ok);
+    btn_up(B_SEQ); frame();
+    hold(B_SAVE);
+    ok = t->p[P_SLEN] == 12 && t->p[P_SDIV] == 1 && t->p[P_SSWING] == 20 && t->p[P_SGATE] == 90;
+    bad += check("  SAVE held: the track's part undone (LEN 12, DIV 1/8, swing, gate)", ok);
+    song.g[G_BPM] = 120; song.g[G_SWING] = 0;
     {   /* LEN 40: 64 (the first 24 copied); 64: no room; the 128 records full: refused */
         t = melody(0xFFFFu);
         t->p[P_SLEN] = 40;

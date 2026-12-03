@@ -548,9 +548,12 @@ static const page_t PAGES[] = {
     {"RUDI 2", FAM_SEQ, SC_TRACK, GR_RUDI, {P_RUDSMA, P_RUDFEA, P_RUDPR, P_RUDPL}},
     {"RUDI 3", FAM_SEQ, SC_TRACK, GR_RUDI, {P_RUDRR, P_RUDRL, P_RUDCHG, 0xFF}},   /* 2026-11-18: the hands' random range on the
                                                                              * track's scale, how often a hit picks anew */
-    {"PACK", FAM_SEQ, SC_TRACK, GR_PACK, {P_RUDCH, P_RUDREP, 0xFF, 0xFF}},   /* 2026-11-25: the pack of 16 rudiments the lane
+    {"PACK", FAM_SEQ, SC_TRACK, GR_PACK, {P_RUDCH, P_RUDREP, 0xFF, P_SDIV}},   /* 2026-11-25: the pack of 16 rudiments the lane
                                                                              * walks (CHAIN, REPS); REC fills it from the keys,
-                                                                             * the keys jump, shuffle, deal (ui_input.c pack_keys) */
+                                                                             * the keys jump, shuffle, deal (ui_input.c pack_keys); K3 is
+                                                                             * LOOP, the pack's count (r0.1.9: ui_input.c
+                                                                             * pack_loop_turn, no parameter id is left), K4 the
+                                                                             * track's DIV, the lane's pace */
     {"DETAIL", FAM_SEQ, SC_STEP, GR_ROLL, {0, 1, 2, 3}},   /* 1.5.1 (#199): the cursor step's CHANCE RATCH NUDGE VEL
                                                              * (ui.c detail_on, ui_input.c sd_turn) */
     {"AUTOMATION", FAM_SEQ, SC_TRACK, GR_EVENTS, {0xFF, 0xFF, 0xFF, 0xFF}},  /* the locks, events, CHANCE and RATCH as a

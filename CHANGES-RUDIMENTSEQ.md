@@ -48,6 +48,21 @@ Unchanged: the update loader, the hardware layer (`firmware/bsp/`, MPL-2.0), the
 (`firmware/engines/`, MIT), the package identity FM-1_900 and the USB ids, so Felucca's installer,
 M-VAVE's updater and the recovery paths all still apply.
 
+## 2026-12-03: LOOP and DIV on the PACK page (r0.1.9)
+
+- `ui_input.c` pack_loop_turn, `ui_draw.c`: the PACK page's KNOB 3 is LOOP, the pack's count, 1 to 16: a pack of 16
+  turned down to 3 is a pack of 3, its first three round and round, 6 or 9 widens it again (practice: a few rudiments
+  looping, DIV slow). The slots past the count keep their rudiments (pack[] is 16 bytes and saves whole), so turning
+  up brings them back; shrinking under the slot playing makes slot 1 the next (`rudi.c` rudi_pack_trim). Not a
+  parameter (P_COUNT is full, core.h), so the column is drawn by hand and is not recorded or locked; the knob never
+  empties a pack (REC's fill does). `ui_graph.c` graph_pack: the panel lists the count's rows only.
+- `params.c`: KNOB 4 on PACK is the track's DIV, the PATTERN page's parameter (the lane's pace; RUDI 1X..4X divides
+  it further), without holding SEQ. `core.h` RUDISEQ_VERSION r0.1.9.
+- `tests/ui_test.c`: the PACK page's knobs; LOOP 3 of 16 loops its first three and 16 brings the rest back.
+- `ui_tools.c` TL_RESET, `ui_layer.c`, `ui_help.c`: SEQ TOOLS gains RESET on F5 (its cell on the third row): the
+  selected track's LEN, DIV, SWING and GATE at their defaults, the song's BPM 120 and swing 0; the steps, sound,
+  lane and pack untouched; one undo of the track's part. `tests/seq155_test.c`: the tool and its undo.
+
 ## 2026-12-02: RESHUF shuffles at once (r0.1.8)
 
 - `rudi.c` rudi_pack_reshuf: CHAIN RESHUF shuffles the pack the moment the knob picks it (`ui_input.c` edit_param, "PACK

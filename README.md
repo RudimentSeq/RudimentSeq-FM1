@@ -30,6 +30,10 @@ another, with the accents, ghosts and grace notes of the real sticking.
   (REC on the page, then the keys as in RUDI KEYS). CHAIN ON walks it, each rudiment for REPS passes, round and
   round; RESHUF shuffles the pack when picked (and at every further click of the knob), at PLAY and at every lap. Black key 1 shuffles it, black key 2 deals 16 new ones from
   all 174, a white key jumps to a slot; SAVE held undoes a shuffle, a deal or a fill. Saved with the project.
+  KNOB 3 LOOP is how many of the pack play, 1 to 16 (a pack of 16 turned down to 3 loops its first three; the
+  rest come back when turned up), KNOB 4 the track's DIV, the lane's pace: a few rudiments round and round, slow.
+- **RESET** (hold SEQ, F5): the way back when LOOP, DIV and the clock have wandered: the selected track's LEN 16,
+  DIV 1/16, swing 0 and gate, the song's 120 BPM and swing 0; steps, sound, rudiment and pack untouched, one undo.
 - **STYLE FLAT MAX / LINE MAX** (MENU > DISPLAY > STYLE): every label, unit and note letter in the full text
   colour instead of a 70 % blend, and the quick layers' cell names (SEQ TOOLS, GLO, FX) in it too, for the LCD in
   daylight (the backlight has no dimmer: it is always at full).

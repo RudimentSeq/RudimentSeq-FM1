@@ -176,6 +176,13 @@ static void rudi_pack_reshuf(track_t *t)
     if (t->npack > 1u)
         rudi_pack_shuffle(t, &rudi[trk_index(t)]);
 }
+/* PACK LOOP (r0.1.9, 2026-12-03; ui_input.c pack_loop_turn): the pack shrank under the slot playing: slot 1 is next */
+static void rudi_pack_trim(track_t *t)
+{
+    rudi_lane_t *r = &rudi[trk_index(t)];
+    if (t->p[P_RUDCH] && t->npack && r->pos >= t->npack)
+        rudi_pack_take(t, r, 0);
+}
 
 static void rudi_restart(void)                     /* PLAY: every rudiment from its hit 0, scene 1 */
 {

@@ -10245,6 +10245,19 @@ static int test_pack(void)                        /* RudiSeq PACK: the pack of r
     tap_key(white(2));
     ok &= msg_is("EMPTY PACK  [REC] FILLS") && TSEL->p[P_RUDI] == 15;
     bad += check("PACK: SEQ's page after RUDI 3, CHAIN OFF and REPS 1; its keys are silent, an empty pack says so", ok);
+    i = (uint32_t)TSEL->p[P_SDIV];                    /* r0.1.9: K3 LOOP (the pack's count), K4 DIV (the PATTERN page's) */
+    ok = cur_page()->id[2] == 0xFFu && cur_page()->id[3] == P_SDIV && TSEL->npack == 0 && col_has(2, "LOOP");
+    turn(EN_K4, 1); frame();
+    ok &= (uint32_t)TSEL->p[P_SDIV] != i;             /* (DIV turns in musical order: 1/16 to 16T) */
+    turn(EN_K4, -1); frame();
+    ok &= (uint32_t)TSEL->p[P_SDIV] == i;
+    turn(EN_K3, 1); turn(EN_K3, 1); turn(EN_K3, 1); frame();
+    ok &= TSEL->npack == 3 && col_has(2, "3") && TSEL->pack[0] == 0 && TSEL->pack[2] == 0;   /* (never filled: rudiment 0) */
+    for (c = 0; c < 5u; c++) turn(EN_K3, -1);
+    frame();
+    ok &= TSEL->npack == 1 && col_has(2, "1");       /* (1..16: the knob never empties a pack) */
+    TSEL->npack = 0;
+    bad += check("PACK: KNOB 3 LOOP is the pack's count (1..16, a column drawn by hand) and KNOB 4 DIV the track's division", ok);
     press(B_REC); frames(20);
     ok = pk.fill && pk.n == 0 && !song.rec && msg_is("TAP RUDIMENTS, REC ENDS");
     key_down(white(3)); frame();
@@ -10332,7 +10345,21 @@ static int test_pack(void)                        /* RudiSeq PACK: the pack of r
     pack_steps(1);
     ok &= pack_same_set(keep, TSEL->pack, 16) && TSEL->p[P_RUDI] == TSEL->pack[0] && rudi_pack_pos(TSEL) == 0;
     bad += check("PACK: RESHUF shuffles at PLAY, plays the lap in order, then shuffles the pack for the next", ok);
-    TSEL->p[P_RUDCH] = 1;
+    TSEL->p[P_RUDCH] = 1;                             /* r0.1.9 LOOP: 16 down to 3 loops its first three, the rest kept */
+    memcpy(keep, TSEL->pack, RUDI_PACK);
+    rudi_pack_jump(TSEL, 10);
+    ok = rudi_pack_pos(TSEL) == 10 && TSEL->p[P_RUDI] == keep[10];
+    for (c = 0; c < 13u; c++) turn(EN_K3, -1);
+    frame();
+    ok &= TSEL->npack == 3 && rudi_pack_pos(TSEL) == 0 && TSEL->p[P_RUDI] == keep[0] && !memcmp(keep, TSEL->pack, RUDI_PACK);
+    for (i = 0; i < 7u; i++) {
+        pack_steps(1);
+        ok &= rudi_pack_pos(TSEL) == (i + 1u) % 3u && TSEL->p[P_RUDI] == keep[(i + 1u) % 3u];
+    }
+    for (c = 0; c < 13u; c++) turn(EN_K3, 1);
+    frame();
+    ok &= TSEL->npack == 16 && !memcmp(keep, TSEL->pack, RUDI_PACK) && rudi_pack_pos(TSEL) == 1;
+    bad += check("PACK: LOOP 3 of a pack of 16 loops its first three (slot 1 next when it shrank under the slot playing); 16 again brings the rest back", ok);
     song.playing = 0;
     n = project_save(1);
     memset(TSEL->pack, 0, RUDI_PACK); TSEL->npack = 0; TSEL->p[P_RUDCH] = 0;
