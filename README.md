@@ -68,6 +68,9 @@ The FM-1 connects by USB; no extra hardware. Installing any firmware is at your 
 - From this tree, after [building](BUILDING.md): `python3 tools/fm1_install.py build/felucca.fwsc`
   (the package is named after upstream; the device reports itself as **RudimentSeq** on the MIDI
   bus and as FM-1_900 to installers, like Felucca).
+- A complete backup from the terminal, before changing firmware: `python3 tools/fm1_backup.py FILE.json` (the
+  current music, saved music, sound banks, samples and settings, the same file the web installer saves; restore it
+  from the web installer or editor page).
 - Going back: the installer's **Return to official V15**, or M-VAVE's own updater (FM1.dmg, stock
   V16). RudimentSeq keeps the stock OTA loader, as Felucca does.
 
